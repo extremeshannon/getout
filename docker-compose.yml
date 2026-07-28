@@ -20,4 +20,4 @@ services:
       dockerfile: docker/Dockerfile.web
     container_name: getout_web
     ports:
-      - "8005:80"
+      - "127.0.0.1:8005:80"
