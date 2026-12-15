@@ -1,4 +1,4 @@
-/* Get Out Aviation site: menu, live aircraft details, Palmer weather, booking form. */
+/* Get Out Aviation site: menu, staff-only aircraft specs, Palmer weather, message form. */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -15,10 +15,10 @@
   });
   $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  // live aircraft details from the GOA records
+  // aircraft specs: only for signed-in GOA staff (the public pages carry tail and photo only)
   var cards = $$("[data-ac]");
   if (cards.length) {
-    fetch("/api/goa/public/aircraft", { headers: { Accept: "application/json" } })
+    fetch("/api/goa/staff/aircraft", { credentials: "same-origin", headers: { Accept: "application/json" }, cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
         if (!d || !d.aircraft) return;
@@ -27,13 +27,12 @@
         cards.forEach(function (el) {
           var a = by[el.getAttribute("data-ac")];
           if (!a) return;
-          var set = function (f, v) { $$('[data-f="' + f + '"]', el).forEach(function (n) { if (v) n.textContent = v; }); };
-          set("ymm", [a.year, a.make, a.model].filter(Boolean).join(" "));
-          set("mm", [a.make, a.model].filter(Boolean).join(" "));
-          set("year", a.year);
+          var set = function (f, v) { $$('[data-f="' + f + '"]', el).forEach(function (n) { n.textContent = v || ""; }); };
+          set("ymm", [a.year, a.make, a.model].filter(Boolean).join(" ") + (a.serial ? " · S/N " + a.serial : ""));
           set("engine", a.engine);
-          set("role", a.role);
+          set("hours", a.hours);
           set("status", a.status_label);
+          $$("[data-staff]", el).forEach(function (n) { if ($("[data-f]", n).textContent) n.hidden = false; });
         });
       })
       .catch(function () {});
@@ -69,7 +68,7 @@
         .then(function (d) { form.elements.ft.value = d.ft || ""; }).catch(function () {});
     };
     loadToken();
-    if (location.search.indexOf("sent=1") >= 0) { msg.textContent = "Thanks! We got your request and will be in touch soon."; msg.className = "form-msg ok"; }
+    if (location.search.indexOf("sent=1") >= 0) { msg.textContent = "Thanks! We got your message and will be in touch soon."; msg.className = "form-msg ok"; }
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       msg.textContent = "Sending…"; msg.className = "form-msg"; btn.disabled = true;
@@ -79,7 +78,7 @@
         .then(function (res) {
           if (res.ok && res.d.ok) {
             form.reset(); loadToken();
-            msg.textContent = res.d.message || "Thanks! We got your request and will be in touch soon."; msg.className = "form-msg ok";
+            msg.textContent = res.d.message || "Thanks! We got your message and will be in touch soon."; msg.className = "form-msg ok";
           } else {
             msg.textContent = (res.d && (res.d.error || res.d.detail)) || "That didn't send. Please try again or email us."; msg.className = "form-msg bad";
           }

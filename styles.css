@@ -206,7 +206,7 @@ body:has(main>.cta:last-child) .mtns{background:#0b2345}
 .strip{display:flex;align-items:center;justify-content:center;gap:18px;padding:14px 20px;font:600 17px/1 var(--hf);letter-spacing:.24em;text-transform:uppercase;color:#fff;border-bottom:1px solid rgba(255,255,255,.1)}
 .strip .bar{height:4px;width:90px;background:var(--red);border-radius:2px}
 .strip i{width:1px;height:18px;background:rgba(255,255,255,.5)}
-.ftr-in{max-width:var(--wrap);margin:0 auto;padding:34px 24px;display:grid;grid-template-columns:1.3fr 1fr 1fr 1.1fr;gap:28px}
+.ftr-in{max-width:var(--wrap);margin:0 auto;padding:34px 24px;display:grid;grid-template-columns:1.4fr 1fr 1.2fr;gap:28px}
 .ftr-brand img{width:260px;height:auto;margin-bottom:10px}
 .ftr h4{font:700 20px/1 var(--hf);text-transform:uppercase;letter-spacing:.08em;color:#fff;border-bottom:2px solid var(--red);display:inline-block;padding-bottom:6px}
 .ftr ul{list-style:none;margin:8px 0 0;padding:0}

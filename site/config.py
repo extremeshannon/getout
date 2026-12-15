@@ -24,11 +24,8 @@ SITE_URL = "https://getoutaviation.com"
 
 # Aircraft that belong to Get Out Aviation. Live details come from the GOA records
 # (/api/goa/public/aircraft); these are the build-time copy used when the page first loads.
-AIRCRAFT = [
-    {"id": 1, "tail": "N4794F", "year": 1967, "make": "Cessna", "model": "P206B", "engine": "IO-520-A12",
-     "jump_plane": True, "photo": "/api/goa/public/aircraft/1/photo"},
-    {"id": 4, "tail": "N1372V", "year": 1974, "make": "Cessna", "model": "U206F", "engine": "IO-520-F · 300 hp",
-     "jump_plane": True, "photo": "/api/goa/public/aircraft/4/photo"},
-    {"id": 2, "tail": "N18067", "year": 1972, "make": "Cessna", "model": "150L", "engine": "",
-     "jump_plane": False, "photo": "/api/goa/public/aircraft/2/photo"},
+AIRCRAFT = [  # public: tail + photo only. Specs come from the GOA records and show only to signed-in staff.
+    {"id": 1, "tail": "N4794F", "jump_plane": True, "photo": "/api/goa/public/aircraft/1/photo"},
+    {"id": 4, "tail": "N1372V", "jump_plane": True, "photo": "/api/goa/public/aircraft/4/photo"},
+    {"id": 2, "tail": "N18067", "jump_plane": False, "photo": "/api/goa/public/aircraft/2/photo"},
 ]

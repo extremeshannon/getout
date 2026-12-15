@@ -79,12 +79,7 @@ def nav(active: str) -> str:
         return (f'<li class="dd"><a href="{href}"{on} aria-haspopup="true">{label}{icon("down", "i caret")}</a>'
                 f'<button type="button" class="dd-open" aria-label="Show {label} pages">{icon("down")}</button>'
                 f'<ul class="dd-menu">{items}</ul></li>')
-    svc = [("All Services", "/services")] + [(t, f"/{s}") for s, t, *_ in SERVICES]
-    ac = [("All Aircraft", "/aircraft")] + [(f'{a["tail"]} · {a["make"]} {a["model"]}', f'/aircraft/{slug(a["tail"])}') for a in C.AIRCRAFT]
     return ('<ul class="nav-list">' + li("home", "Home", "/") + li("about", "About", "/about")
-            + li("services", "Services", "/services", svc) + li("aircraft", "Aircraft", "/aircraft", ac)
-            + li("pricing", "Pricing", "/pricing") + li("booking", "Booking", "/booking") + li("gallery", "Gallery", "/gallery")
-            + li("contact", "Contact", "/contact")
             + f'<li class="login"><a href="{C.LOGIN_URL}">{icon("user")}Login</a></li></ul>')
 
 
@@ -106,7 +101,7 @@ def header(active: str) -> str:
   <div class="hdr-right">
     <div class="topbar">
       <div class="tb-info">{contact_bits()}</div>
-      <a class="btn btn-red btn-sm" href="/booking">{icon("cal")}Book a Flight</a>
+      <a class="btn btn-red btn-sm" href="/about#message">{icon("mail")}Send a Message</a>
     </div>
     <nav class="nav" id="nav" aria-label="Main">{nav(active)}</nav>
   </div>
@@ -122,18 +117,14 @@ MOUNTAINS = '''<svg class="mtns" viewBox="0 0 1600 90" preserveAspectRatio="none
 
 
 def footer() -> str:
-    svc = "".join(f'<li><a href="/{s}">{t}</a></li>' for s, t, *_ in SERVICES)
-    ac = "".join(f'<li><a href="/aircraft/{slug(a["tail"])}"><span class="mono">{a["tail"]}</span> {a["make"]} {a["model"]}</a></li>' for a in C.AIRCRAFT)
     return f'''<footer class="ftr">
   {MOUNTAINS}
   <div class="strip"><span class="bar"></span>{STAR}<span>Jump Ship Operations</span><i></i><span>Jump Plane Training</span><i></i><span>Custom Aviation Solutions</span>{STAR}<span class="bar"></span></div>
   <div class="ftr-in">
     <div class="ftr-brand"><img src="/assets/brand/goa-wings.png" alt="Get Out Aviation" width="320" height="107" loading="lazy">
       <p>Alaska aviation built for skydivers, by skydivers.</p></div>
-    <div><h4>Services</h4><ul>{svc}</ul></div>
-    <div><h4>Aircraft</h4><ul>{ac}</ul></div>
-    <div><h4>Contact</h4><div class="ftr-contact">{contact_bits()}</div>
-      <a class="btn btn-red btn-sm" href="/booking">{icon("cal")}Book a Flight</a></div>
+    <div><h4>Get Out Aviation</h4><ul><li><a href="/">Home</a></li><li><a href="/about">About</a></li><li><a href="/about#message">Send a Message</a></li><li><a href="{C.LOGIN_URL}">Staff sign-in</a></li></ul></div>
+    <div><h4>Contact</h4><div class="ftr-contact">{contact_bits()}</div></div>
   </div>
   <div class="ftr-base"><span>© <span data-year>2026</span> Get Out Aviation LLC · {E(C.LOCATION)}</span><a href="{C.LOGIN_URL}">{icon("user")}Staff sign-in</a></div>
 </footer>'''
@@ -193,17 +184,17 @@ def svc_cards() -> str:
 
 
 def ac_card(a: dict) -> str:
+    """Public: photo, tail and a general line. The hidden rows are filled in by main.js only for signed-in GOA staff."""
     role = "Jump Ship / Utility" if a["jump_plane"] else "Training / Utility"
-    eng = f'<li>{icon("gear")}<span data-f="engine">{E(a["engine"])}</span></li>' if a["engine"] else ""
+    staff = "".join(f'<li data-staff hidden>{icon(ic)}<span data-f="{f}"></span></li>'
+                    for ic, f in (("plane", "ymm"), ("gear", "engine"), ("clock", "hours"), ("shield", "status")))
     return f'''<article class="ac-card" data-ac="{a["id"]}">
-  <a class="ac-photo" href="/aircraft/{slug(a["tail"])}"><img src="{a["photo"]}" alt="{a["tail"]}, {a["year"]} {a["make"]} {a["model"]}" loading="lazy" width="640" height="400">
-    <span class="ac-tag"><b class="mono">{a["tail"]}</b><span data-f="mm">{a["make"]} {a["model"]}</span></span></a>
+  <div class="ac-photo"><img src="{a["photo"]}" alt="{a["tail"]}" loading="lazy" width="640" height="400">
+    <span class="ac-tag"><b class="mono">{a["tail"]}</b><span>{role}</span></span></div>
   <ul class="ac-facts">
-    <li>{icon("plane")}<span data-f="ymm">{a["year"]} {a["make"]} {a["model"]}</span></li>{eng}
-    <li>{icon("team")}<span data-f="role">{role}</span></li>
-    <li>{icon("mtn")}<span>Alaska Operations</span></li>
+    <li>{icon("team")}<span>{role}</span></li>
+    <li>{icon("mtn")}<span>Alaska Operations</span></li>{staff}
   </ul>
-  <a class="btn btn-outline btn-sm" href="/aircraft/{slug(a["tail"])}">View Details{icon("right")}</a>
 </article>'''
 
 
@@ -218,19 +209,18 @@ def weather_card() -> str:
 </aside>'''
 
 
-def book_form(title: str = "Book a Flight") -> str:
-    opts = "".join(f'<option>{t}</option>' for _, t, *_ in SERVICES) + "<option>Other</option>"
+def message_form() -> str:
+    opts = "".join(f'<option>{t}</option>' for t in ("Jump Ship Operations", "Jump Plane Training", "Custom Aviation Solutions", "Other"))
     return f'''<form class="book" action="/api/goa/public/book" method="post" data-book>
-  <h2>{icon("cal")}{title}</h2>
+  <h2>{icon("mail")}Send Us a Message</h2>
   <label><span>Name</span><input name="name" autocomplete="name" required maxlength="160"></label>
   <label><span>Email</span><input name="email" type="email" autocomplete="email" required maxlength="320"></label>
   <label><span>Phone</span><input name="phone" type="tel" autocomplete="tel" maxlength="40"></label>
-  <label><span>Service</span><select name="service" required><option value="">Service (Jump Ship, Training, Other)</option>{opts}</select></label>
-  <label><span>Preferred date</span><input name="preferred_date" type="date"></label>
-  <label class="full"><span>Message</span><textarea name="message" rows="4" maxlength="4000" placeholder="Tell us about the flight, group size, dates or questions."></textarea></label>
+  <label><span>Inquiry about</span><select name="service"><option value="">Choose one</option>{opts}</select></label>
+  <label class="full"><span>Message</span><textarea name="message" rows="5" maxlength="4000" required placeholder="How can we help?"></textarea></label>
   <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
   <input type="hidden" name="ft" value="">
-  <button class="btn btn-red" type="submit">Request Booking{icon("right")}</button>
+  <button class="btn btn-red" type="submit">Send Message{icon("right")}</button>
   <p class="form-msg" role="status" aria-live="polite"></p>
 </form>'''
 
@@ -257,28 +247,26 @@ def tiles(items) -> str:
     return '<div class="tiles">' + "".join(f'<a class="tile" href="{h}">{icon(ic, "i big")}<span>{t}</span>{icon("right", "i go")}</a>' for ic, t, h in items) + "</div>"
 
 
-def cta(text: str = "Ready to fly?") -> str:
+def cta(text: str = "Questions?") -> str:
     ph = f'<a class="btn btn-ghost" href="tel:{C.PHONE_TEL}">{icon("phone")}{E(C.PHONE)}</a>' if C.PHONE else ""
     return f'''<section class="cta"><div class="wrap"><h2 class="chrome sm">{text}</h2>
-  <p>Jump ship support, pilot training or something custom: tell us what you need.</p>
-  <div class="btns"><a class="btn btn-red" href="/booking">{icon("cal")}Book a Flight</a>{ph}<a class="btn btn-ghost" href="mailto:{C.EMAIL}">{icon("mail")}Email us</a></div></div></section>'''
+  <p>Call, email or send us a message.</p>
+  <div class="btns"><a class="btn btn-red" href="/about#message">{icon("mail")}Send a Message</a>{ph}<a class="btn btn-ghost" href="mailto:{C.EMAIL}">{icon("mail")}Email us</a></div></div></section>'''
 
 
-BTN_BOOK = f'<a class="btn btn-red" href="/booking">{icon("plane")}Book a Flight</a>'
-BTN_AC = f'<a class="btn btn-ghost" href="/aircraft">{icon("plane")}Our Aircraft</a>'
+BTN_MSG = f'<a class="btn btn-red" href="/about#message">{icon("mail")}Send a Message</a>'
+BTN_ABOUT = f'<a class="btn btn-ghost" href="/about">{icon("plane")}About Us</a>'
 
 # ------------------------------------------------------------------ pages
 def build() -> None:
-    ac_json = json.dumps([{k: a[k] for k in ("id", "tail")} for a in C.AIRCRAFT])
     jump = [a for a in C.AIRCRAFT if a["jump_plane"]]
 
     # Home
-    page("index", "Get Out Aviation | Jump Ship Operations & Jump Plane Training · Palmer, Alaska",
+    page("index", "Get Out Aviation | Palmer, Alaska",
          "Get Out Aviation provides jump ship operations, jump plane training and custom aviation solutions from Palmer, Alaska.",
          "home", hero("hero-n4794f.jpg", "Alaska Aviation Operations", "Get Out<br>Aviation", "Freedom to Fly.",
                       "Aviation services based in Alaska, specializing in jump ship operations, jump plane training, and customized aviation solutions.",
-                      BTN_BOOK + BTN_AC, "hero-home")
-         + svc_cards()
+                      BTN_MSG + BTN_ABOUT, "hero-home")
          + f'''<section class="home-row wrap">
   <div class="home-ac">{h2("Our Aircraft")}<p class="kicker">Reliable · Versatile · Alaska Ready</p>
     <div class="ac-grid two">{"".join(ac_card(a) for a in jump)}</div></div>
@@ -292,7 +280,7 @@ def build() -> None:
     page("about", "About Get Out Aviation | Alaska Aviation Built for Skydivers",
          "Get Out Aviation is an Alaska-based aviation operation focused on jump ship operations and jump plane pilot training.",
          "about", hero("about-n4794f.jpg", "", "About<br>Get Out Aviation", "Jump Ship Operations",
-                       "Alaska-based aviation built for skydivers, by <b>skydivers.</b>", BTN_BOOK)
+                       "Alaska-based aviation built for skydivers, by <b>skydivers.</b>", BTN_MSG)
          + f'''<section class="wrap about-grid">
   <img class="rounded" src="/assets/img/sunset-exit.jpg" alt="Skydiver exiting a jump plane at sunset" width="487" height="210" loading="lazy">
   <div>{h2("Our Story")}
@@ -303,112 +291,12 @@ def build() -> None:
     <li>{icon("cap", "i big")}<span>Train skilled, mission-ready jump plane pilots.</span></li>
     <li>{icon("mtn", "i big")}<span>Support and grow Alaska's skydiving community.</span></li></ul></div>
 </section>
-<section class="wrap">{tiles([("chute", "Jump Ship Operations", "/jump-ship-operations"), ("plane", "Jump Plane Training", "/jump-plane-training"), ("team", "Experienced Team", "/about#team"), ("mtn", "Alaska Operations", "/custom-aviation-solutions")])}</section>
-<section class="wrap" id="team">{features([("mtn", "Alaska Operations", "Built for Alaska conditions and remote operations."), ("chute", "Jump Expertise", "Dedicated to jump ship operations and training."), ("team", "Mission Focused", "Safe, reliable and customer driven.")])}</section>''' + cta())
-
-    # Services
-    svc_big = "".join(f'''<article class="svc-big" style="--img:url('/assets/img/{img}')">
-  <div class="svc-img"><img src="/assets/img/{img2}" alt="" loading="lazy"></div>
-  <div class="svc-txt">{icon(ic, "i big")}<h2>{t}</h2><p>{d}</p><a class="btn btn-red btn-sm" href="/{s}">Learn More{icon("right")}</a></div>
-</article>''' for (s, t, ic, img, d), img2 in zip(SERVICES, ["sunset-exit.jpg", "cockpit.jpg", "alaska-lake.jpg"]))
-    page("services", "Services | Get Out Aviation",
-         "Jump ship operations, jump plane training and custom aviation solutions in Alaska.",
-         "services", hero("hero-n4794f.jpg", "", "Our Services", "Jump Ship Operations &amp; Jump Plane Training",
-                          "Specialized aviation services for skydiving operations, pilot training, and Alaska's unique flying environment.", BTN_BOOK)
-         + f'<section class="wrap svc-list">{svc_big}</section><section class="wrap">'
-         + features([("mtn", "Alaska Experience", "Training and operations in a real Alaska environment."),
-                     ("team", "Experienced Team", "Professional pilots with skydiving operations experience."),
-                     ("shield", "Safety Focused", "A strong commitment to safe, reliable operations."),
-                     ("gear", "Custom Solutions", "Flexible support for drop zones, teams and special missions.")]) + "</section>" + cta())
-
-    checks = lambda items: '<ul class="checks">' + "".join(f"<li>{icon('check')}<span>{i}</span></li>" for i in items) + "</ul>"
-    price_note = f'<div class="price-note">{icon("tag", "i big")}<div><h3>{E(C.PRICING_HEADLINE)}</h3><p>{E(C.PRICING_TEXT)}</p></div><a class="btn btn-red btn-sm" href="/booking">Request a Quote{icon("right")}</a></div>'
-
-    page("jump-ship-operations", "Jump Ship Operations | Get Out Aviation",
-         "Reliable, experienced jump ship operations for skydiving, training, events and organized groups throughout Alaska.",
-         "services", hero("jumpship-door.jpg", "", "Jump Ship<br>Operations", "Alaska Skydiving Support",
-                          "Reliable, experienced jump ship operations for skydiving, training, events and organized groups throughout Alaska.", BTN_BOOK + BTN_AC, "hero-photo")
-         + f'''<section class="wrap pills-row">{checks(["Reliable Aircraft", "Experienced Crew", "Alaska Proven", "Flexible Operations"])}</section>
-<section class="wrap split">
-  <div>{h2("What We Provide")}
-    <p>Professional, mission-focused jump ship operations for sport skydiving, training and special events. Our Cessna 206 jump ships are flown by pilots with skydiving operations experience and maintained to a strict schedule.</p>
-    {checks(["Jump ship and pilot for drop zones, boogies and events", "Sport, student and tandem loads", "Demo and special-event jumps (with the required approvals)", "Organized groups and team training camps"])}</div>
-  <img class="rounded" src="/assets/img/sunset-exit.jpg" alt="Skydiver exiting at sunset" loading="lazy">
-</section>
-<section class="wrap">{h2("Jump Ships")}<div class="ac-grid two">{"".join(ac_card(a) for a in jump)}</div></section>
-<section class="wrap">{price_note}</section>''' + cta())
-
-    page("jump-plane-training", "Jump Plane Training | Get Out Aviation",
-         "Aircraft familiarization, jump run procedures, exit coordination and operational training for jump pilots and jump crews.",
-         "services", hero("training-door.jpg", "", "Jump Plane<br>Training", "Skydiving Aircraft Training",
-                          "Aircraft familiarization, jump run procedures, exit coordination and operational training for skydivers and jump crews.", BTN_BOOK, "hero-photo")
-         + f'''<section class="wrap split">
-  <div>{h2("What You'll Learn")}
-    {checks(["<b>Jump Run Planning</b> · winds, spotting, separation and airspace", "<b>Aircraft &amp; Door Operations</b> · configuration, weight and balance, door and step", "<b>Exit Procedures &amp; Safety</b> · climb-out, exits, emergencies and go-arounds", "<b>Crew Coordination</b> · working with jumpmasters, manifest and the drop zone"])}
-    <p>Comprehensive training to become a skilled, jump plane-ready pilot, with real-world Alaska operating experience.</p></div>
-  <img class="rounded" src="/assets/img/cockpit.jpg" alt="Pilot at the controls of a jump plane" loading="lazy">
-</section>
-<section class="wrap">{features([("plane", "Real Jump Aircraft", "Train in the Cessna 206s we fly jumpers in."), ("mtn", "Alaska Conditions", "Mountains, weather and short days, flown for real."), ("shield", "Safety First", "Procedures, emergencies and decision making."), ("team", "Crew Focus", "Pilots, jumpmasters and ground crew working as one.")])}</section>
-<section class="wrap">{price_note}</section>''' + cta("Ready to train?"))
-
-    page("custom-aviation-solutions", "Custom Aviation Solutions | Get Out Aviation",
-         "Flexible aviation support for drop zones, teams, events and special missions in Alaska.",
-         "services", hero("about-n4794f.jpg", "", "Custom Aviation<br>Solutions", "Built Around Your Mission",
-                          "Flexible support for drop zones, teams and special missions, with Alaska experience and the aircraft to match.", BTN_BOOK)
-         + f'''<section class="wrap split">
-  <div>{h2("How We Can Help")}
-    {checks(["Aircraft and pilot support for drop zones and events", "Team camps, record attempts and organized jumps", "Aircraft familiarization and operations consulting", "Special missions: tell us what you need"])}
-    <p>Every operation is different. Tell us about the mission, the dates and the location, and we'll put together a plan and a quote.</p></div>
-  <img class="rounded" src="/assets/img/alaska-lake.jpg" alt="Alaska mountains and lake" loading="lazy">
-</section>
-<section class="wrap">{price_note}</section>''' + cta())
-
-    # Aircraft list + one page per plane
-    page("aircraft", "Our Aircraft | Get Out Aviation",
-         "Get Out Aviation's aircraft: Cessna 206 jump ships and more, based in Palmer, Alaska.",
-         "aircraft", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Our Aircraft</h1><p class="kicker light">Rugged · Reliable · Alaska Ready</p></div></section>
-<section class="wrap"><div class="ac-grid">{"".join(ac_card(a) for a in C.AIRCRAFT)}</div></section>''' + cta(),
-         f'<script>window.GOA_AC={ac_json}</script>\n')
-    for a in C.AIRCRAFT:
-        role = "Jump Ship / Utility" if a["jump_plane"] else "Training / Utility"
-        rows = [("Registration", f'<span class="mono">{a["tail"]}</span>', "tail"), ("Year", a["year"], "year"),
-                ("Make / Model", f'{a["make"]} {a["model"]}', "mm"), ("Engine", a["engine"] or "—", "engine"),
-                ("Role", role, "role"), ("Status", "In service", "status")]
-        tbl = "".join(f'<tr><th>{k}</th><td data-f="{f}">{v}</td></tr>' for k, v, f in rows)
-        page(f"aircraft/{slug(a['tail'])}", f"{a['tail']} · {a['year']} {a['make']} {a['model']} | Get Out Aviation",
-             f"{a['tail']}, a {a['year']} {a['make']} {a['model']} flown by Get Out Aviation in Alaska.",
-             "aircraft", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><p class="eyebrow">Our Aircraft</p><h1 class="chrome"><span class="mono-h">{a["tail"]}</span></h1><p class="kicker light">{a["year"]} {a["make"]} {a["model"]}</p></div></section>
-<section class="wrap ac-detail" data-ac="{a["id"]}">
-  <img class="rounded ac-big" src="{a["photo"]}" alt="{a["tail"]}, {a["year"]} {a["make"]} {a["model"]}" width="1200" height="750">
-  <div>{h2("Specifications")}<table class="spec">{tbl}</table>
-    <p>{"One of our jump ships: flown for skydiving operations and jump plane training across Alaska." if a["jump_plane"] else "Part of the Get Out Aviation fleet in Alaska."}</p>
-    <div class="btns">{BTN_BOOK}<a class="btn btn-outline" href="/aircraft">All Aircraft{icon("right")}</a></div></div>
-</section>''' + cta(), f'<script>window.GOA_AC={ac_json}</script>\n')
-
-    page("pricing", "Pricing | Get Out Aviation", "Pricing for jump ship operations, jump plane training and custom aviation work: request a quote.",
-         "pricing", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Pricing</h1><p class="kicker light">Quotes built around your mission</p></div></section>
-<section class="wrap">{price_note}</section>
-<section class="wrap price-grid">''' + "".join(f'''<article class="price-card">{icon(ic, "i big")}<h3>{t}</h3><p>{d}</p><p class="price">{E(C.PRICING_HEADLINE)}</p><a class="btn btn-outline btn-sm" href="/booking">Request a Quote{icon("right")}</a></article>''' for s, t, ic, _, d in SERVICES) + "</section>" + cta())
-
-    page("booking", "Book a Flight | Get Out Aviation", "Request a booking with Get Out Aviation: jump ship operations, jump plane training or custom work.",
-         "booking", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Book a Flight</h1><p class="kicker light">Tell us what you need · we'll confirm by email</p></div></section>
-<section class="wrap contact-grid"><div>{h2("How Booking Works")}
-  {'<ol class="steps"><li>Send the request with the service and the date you want.</li><li>We check aircraft, pilot and weather and reply with a plan and a quote.</li><li>Once you confirm, the flight is on the schedule.</li></ol>'}
-  {contact_list()}</div>{book_form()}</section>''')
-
-    gal = "".join(f'<figure><img src="{a["photo"]}" alt="{a["tail"]}, {a["year"]} {a["make"]} {a["model"]}" loading="lazy"><figcaption><span class="mono">{a["tail"]}</span> {a["make"]} {a["model"]}</figcaption></figure>' for a in C.AIRCRAFT)
-    gal += "".join(f'<figure><img src="/assets/img/{f}" alt="{t}" loading="lazy"><figcaption>{t}</figcaption></figure>' for f, t in [("sunset-exit.jpg", "Sunset exit"), ("training-door.jpg", "Jump run"), ("jumpship-door.jpg", "Out the door"), ("alaska-lake.jpg", "Alaska")])
-    page("gallery", "Gallery | Get Out Aviation", "Photos of Get Out Aviation's aircraft and operations in Alaska.",
-         "gallery", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Gallery</h1><p class="kicker light">Aircraft · Skydiving · Alaska</p></div></section>
-<section class="wrap gallery">{gal}</section>''' + cta())
-
-    page("contact", "Contact Get Out Aviation | Palmer, Alaska", "Questions, quotes or bookings: contact Get Out Aviation in Palmer, Alaska.",
-         "contact", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Contact Get Out Aviation</h1></div></section>
-<section class="wrap contact-grid"><div><p class="lead dark">Have a question, need a quote, or ready to book a flight? Get in touch with us — we're here to help.</p>
-  {contact_list()}{weather_card()}</div>{book_form()}</section>''')
+<section class="wrap" id="team">{features([("mtn", "Alaska Operations", "Built for Alaska conditions and remote operations."), ("chute", "Jump Expertise", "Dedicated to jump ship operations and training."), ("team", "Mission Focused", "Safe, reliable and customer driven.")])}</section>
+<section class="wrap contact-grid" id="message"><div>{h2("Get in Touch")}<p class="lead dark">Have a question? Call, email or send us a message and we'll get back to you.</p>
+  {contact_list()}</div>{message_form()}</section>''')
 
     page("404", "Page not found | Get Out Aviation", "That page isn't here.", "",
-         f'<section class="page-h" style="--hero:url(\'/assets/img/alaska-lake.jpg\')"><div class="wrap"><h1 class="chrome">Off course</h1><p class="kicker light">That page isn\'t here.</p></div></section><section class="wrap"><div class="btns"><a class="btn btn-red" href="/">Home{icon("right")}</a><a class="btn btn-outline" href="/contact">Contact{icon("right")}</a></div></section>')
+         f'<section class="page-h" style="--hero:url(\'/assets/img/alaska-lake.jpg\')"><div class="wrap"><h1 class="chrome">Off course</h1><p class="kicker light">That page isn\'t here.</p></div></section><section class="wrap"><div class="btns"><a class="btn btn-red" href="/">Home{icon("right")}</a><a class="btn btn-outline" href="/about">About{icon("right")}</a></div></section>')
 
     (ROOT / "site.webmanifest").write_text(json.dumps({
         "name": "Get Out Aviation", "short_name": "GOA", "start_url": "/", "display": "standalone",
