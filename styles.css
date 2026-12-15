@@ -272,3 +272,5 @@ body:has(main>.cta:last-child) .mtns{background:#0b2345}
   .contact-list li{font-size:19px}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+[hidden]{display:none!important}

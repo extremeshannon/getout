@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config as C  # noqa: E402
 
-V = "1"  # bump to refresh cached css/js
+V = "2"  # bump to refresh cached css/js
 E = html.escape
 
 # ------------------------------------------------------------------ icons (inline SVG, stroke = currentColor)
@@ -190,7 +190,7 @@ def ac_card(a: dict) -> str:
                     for ic, f in (("plane", "ymm"), ("gear", "engine"), ("clock", "hours"), ("shield", "status")))
     return f'''<article class="ac-card" data-ac="{a["id"]}">
   <div class="ac-photo"><img src="{a["photo"]}" alt="{a["tail"]}" loading="lazy" width="640" height="400">
-    <span class="ac-tag"><b class="mono">{a["tail"]}</b><span>{role}</span></span></div>
+    <span class="ac-tag"><b class="mono">{a["tail"]}</b></span></div>
   <ul class="ac-facts">
     <li>{icon("team")}<span>{role}</span></li>
     <li>{icon("mtn")}<span>Alaska Operations</span></li>{staff}
