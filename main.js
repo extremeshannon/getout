@@ -1,35 +1,91 @@
+/* Get Out Aviation site: menu, live aircraft details, Wasilla weather, booking form. */
 (function () {
-  var toggle = document.getElementById("nav-toggle");
-  var nav = document.getElementById("site-nav");
-  var header = document.querySelector(".site-header");
-  var year = document.getElementById("year");
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
-  if (year) {
-    year.textContent = String(new Date().getFullYear());
-  }
-
-  if (!toggle || !nav || !header) return;
-
-  function setOpen(open) {
-    nav.classList.toggle("nav-open", open);
-    header.classList.toggle("menu-open", open);
-    toggle.setAttribute("aria-expanded", open ? "true" : "false");
-    document.body.style.overflow = open ? "hidden" : "";
-  }
-
-  toggle.addEventListener("click", function () {
-    setOpen(!nav.classList.contains("nav-open"));
+  // menu (phones)
+  var hdr = $(".hdr"), tog = $(".nav-toggle");
+  if (tog) tog.addEventListener("click", function () {
+    var open = hdr.classList.toggle("open");
+    tog.setAttribute("aria-expanded", open ? "true" : "false");
   });
+  $$(".dd-open").forEach(function (b) {
+    b.addEventListener("click", function () { b.parentNode.classList.toggle("show"); });
+  });
+  $$("[data-year]").forEach(function (el) { el.textContent = new Date().getFullYear(); });
 
-  nav.querySelectorAll("a").forEach(function (link) {
-    link.addEventListener("click", function () {
-      if (window.matchMedia("(max-width: 768px)").matches) {
-        setOpen(false);
-      }
+  // live aircraft details from the GOA records
+  var cards = $$("[data-ac]");
+  if (cards.length) {
+    fetch("/api/goa/public/aircraft", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || !d.aircraft) return;
+        var by = {};
+        d.aircraft.forEach(function (a) { by[a.id] = a; });
+        cards.forEach(function (el) {
+          var a = by[el.getAttribute("data-ac")];
+          if (!a) return;
+          var set = function (f, v) { $$('[data-f="' + f + '"]', el).forEach(function (n) { if (v) n.textContent = v; }); };
+          set("ymm", [a.year, a.make, a.model].filter(Boolean).join(" "));
+          set("mm", [a.make, a.model].filter(Boolean).join(" "));
+          set("year", a.year);
+          set("engine", a.engine);
+          set("role", a.role);
+          set("status", a.status_label);
+        });
+      })
+      .catch(function () {});
+  }
+
+  // weather (PAWS METAR, cached on the server)
+  var wx = $$("[data-weather]");
+  if (wx.length) {
+    fetch("/api/goa/public/weather", { headers: { Accept: "application/json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (w) {
+        wx.forEach(function (box) {
+          var set = function (k, v) { var n = $('[data-w="' + k + '"]', box); if (n) n.textContent = v; };
+          if (!w || !w.ok) { set("sky", "Weather unavailable right now"); return; }
+          set("temp", w.temp_f != null ? Math.round(w.temp_f) + "°F" : "--");
+          set("sky", w.sky || "");
+          set("wind", w.wind || "--");
+          set("vis", w.vis || "--");
+          set("alt", w.alt || "--");
+          set("obs", w.observed ? "Observed " + w.observed : "");
+        });
+      })
+      .catch(function () {
+        wx.forEach(function (box) { var n = $('[data-w="sky"]', box); if (n) n.textContent = "Weather unavailable right now"; });
+      });
+  }
+
+  // booking form
+  $$("[data-book]").forEach(function (form) {
+    var msg = $(".form-msg", form), btn = $("button[type=submit]", form);
+    var loadToken = function () {
+      return fetch("/api/goa/public/form-token").then(function (r) { return r.json(); })
+        .then(function (d) { form.elements.ft.value = d.ft || ""; }).catch(function () {});
+    };
+    loadToken();
+    if (location.search.indexOf("sent=1") >= 0) { msg.textContent = "Thanks! We got your request and will be in touch soon."; msg.className = "form-msg ok"; }
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      msg.textContent = "Sending…"; msg.className = "form-msg"; btn.disabled = true;
+      var body = new URLSearchParams(new FormData(form));
+      fetch(form.action, { method: "POST", body: body, headers: { Accept: "application/json" } })
+        .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, d: d }; }); })
+        .then(function (res) {
+          if (res.ok && res.d.ok) {
+            form.reset(); loadToken();
+            msg.textContent = res.d.message || "Thanks! We got your request and will be in touch soon."; msg.className = "form-msg ok";
+          } else {
+            msg.textContent = (res.d && (res.d.error || res.d.detail)) || "That didn't send. Please try again or email us."; msg.className = "form-msg bad";
+          }
+        })
+        .catch(function () { msg.textContent = "That didn't send. Please try again or email us."; msg.className = "form-msg bad"; })
+        .then(function () { btn.disabled = false; });
     });
-  });
-
-  window.addEventListener("keydown", function (e) {
-    if (e.key === "Escape") setOpen(false);
   });
 })();
