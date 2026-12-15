@@ -1,4 +1,4 @@
-/* Get Out Aviation site: menu, live aircraft details, Wasilla weather, booking form. */
+/* Get Out Aviation site: menu, live aircraft details, Palmer weather, booking form. */
 (function () {
   "use strict";
   var $ = function (s, r) { return (r || document).querySelector(s); };
@@ -39,7 +39,7 @@
       .catch(function () {});
   }
 
-  // weather (PAWS METAR, cached on the server)
+  // weather (PAAQ METAR, cached on the server)
   var wx = $$("[data-weather]");
   if (wx.length) {
     fetch("/api/goa/public/weather", { headers: { Accept: "application/json" } })

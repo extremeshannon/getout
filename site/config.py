@@ -9,7 +9,7 @@ PHONE = "(907) 202-5634"
 PHONE_TEL = "+19072025634"
 
 EMAIL = "shannon@getoutaviation.com"
-LOCATION = "Wasilla, Alaska"
+LOCATION = "Palmer, Alaska"
 HOURS = ["Mon – Sun", "By Appointment"]
 
 # Pricing is not set yet: this text shows on the Pricing page and the service pages.

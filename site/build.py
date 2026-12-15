@@ -209,12 +209,12 @@ def ac_card(a: dict) -> str:
 
 def weather_card() -> str:
     return f'''<aside class="wx" data-weather>
-  <div class="wx-h">{icon("pin")}<span>Wasilla, Alaska</span><small class="mono">PAWS</small></div>
+  <div class="wx-h">{icon("pin")}<span>Palmer, Alaska</span><small class="mono">PAAQ</small></div>
   <div class="wx-b">
     <div class="wx-t"><b data-w="temp">--°F</b><span data-w="sky">Loading weather…</span></div>
     <ul class="wx-l"><li>Wind: <span data-w="wind">--</span></li><li>Vis: <span data-w="vis">--</span></li><li>Alt: <span data-w="alt">--</span></li></ul>
   </div>
-  <p class="wx-f"><span data-w="obs"></span> · <a href="https://aviationweather.gov/data/metar/?id=PAWS&amp;hours=0&amp;decoded=yes" rel="noopener" target="_blank">METAR</a></p>
+  <p class="wx-f"><span data-w="obs"></span> · <a href="https://aviationweather.gov/data/metar/?id=PAAQ&amp;hours=0&amp;decoded=yes" rel="noopener" target="_blank">METAR</a></p>
 </aside>'''
 
 
@@ -273,8 +273,8 @@ def build() -> None:
     jump = [a for a in C.AIRCRAFT if a["jump_plane"]]
 
     # Home
-    page("index", "Get Out Aviation | Jump Ship Operations & Jump Plane Training · Wasilla, Alaska",
-         "Get Out Aviation provides jump ship operations, jump plane training and custom aviation solutions from Wasilla, Alaska.",
+    page("index", "Get Out Aviation | Jump Ship Operations & Jump Plane Training · Palmer, Alaska",
+         "Get Out Aviation provides jump ship operations, jump plane training and custom aviation solutions from Palmer, Alaska.",
          "home", hero("hero-n4794f.jpg", "Alaska Aviation Operations", "Get Out<br>Aviation", "Freedom to Fly.",
                       "Aviation services based in Alaska, specializing in jump ship operations, jump plane training, and customized aviation solutions.",
                       BTN_BOOK + BTN_AC, "hero-home")
@@ -297,7 +297,7 @@ def build() -> None:
   <img class="rounded" src="/assets/img/sunset-exit.jpg" alt="Skydiver exiting a jump plane at sunset" width="487" height="210" loading="lazy">
   <div>{h2("Our Story")}
     <p>Get Out Aviation (GOA) is an Alaska-based aviation operation focused on jump ship operations and jump plane pilot training. Built from a passion for aviation, skydiving, and Alaska's unique flying environment, GOA provides safe, reliable aircraft and professional training to support the skydiving community.</p>
-    <p>Based in Wasilla, Alaska, we combine experience, Alaskan operational knowledge, and a mission-focused approach to serve the skydiving and aviation community.</p></div>
+    <p>Based in Palmer, Alaska, we combine experience, Alaskan operational knowledge, and a mission-focused approach to serve the skydiving and aviation community.</p></div>
   <div class="mission">{h2("Our Mission")}<ul>
     <li>{icon("target", "i big")}<span>Provide safe, reliable jump ship operations.</span></li>
     <li>{icon("cap", "i big")}<span>Train skilled, mission-ready jump plane pilots.</span></li>
@@ -365,7 +365,7 @@ def build() -> None:
 
     # Aircraft list + one page per plane
     page("aircraft", "Our Aircraft | Get Out Aviation",
-         "Get Out Aviation's aircraft: Cessna 206 jump ships and more, based in Wasilla, Alaska.",
+         "Get Out Aviation's aircraft: Cessna 206 jump ships and more, based in Palmer, Alaska.",
          "aircraft", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Our Aircraft</h1><p class="kicker light">Rugged · Reliable · Alaska Ready</p></div></section>
 <section class="wrap"><div class="ac-grid">{"".join(ac_card(a) for a in C.AIRCRAFT)}</div></section>''' + cta(),
          f'<script>window.GOA_AC={ac_json}</script>\n')
@@ -402,7 +402,7 @@ def build() -> None:
          "gallery", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Gallery</h1><p class="kicker light">Aircraft · Skydiving · Alaska</p></div></section>
 <section class="wrap gallery">{gal}</section>''' + cta())
 
-    page("contact", "Contact Get Out Aviation | Wasilla, Alaska", "Questions, quotes or bookings: contact Get Out Aviation in Wasilla, Alaska.",
+    page("contact", "Contact Get Out Aviation | Palmer, Alaska", "Questions, quotes or bookings: contact Get Out Aviation in Palmer, Alaska.",
          "contact", f'''<section class="page-h" style="--hero:url('/assets/img/alaska-lake.jpg')"><div class="wrap"><h1 class="chrome">Contact Get Out Aviation</h1></div></section>
 <section class="wrap contact-grid"><div><p class="lead dark">Have a question, need a quote, or ready to book a flight? Get in touch with us — we're here to help.</p>
   {contact_list()}{weather_card()}</div>{book_form()}</section>''')
